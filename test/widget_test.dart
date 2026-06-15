@@ -138,4 +138,150 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("What's your primary role?"), findsOneWidget);
   });
+
+  testWidgets('Team IGL can create and review a Ready Plan', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const FFTactixApp());
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Primary Rusher'));
+    await tester.pump();
+    var continueButton = find.widgetWithText(FilledButton, 'Continue');
+    await tester.ensureVisible(continueButton);
+    await tester.pumpAndSettle();
+    await tester.tap(continueButton);
+    await tester.pumpAndSettle();
+
+    continueButton = find.widgetWithText(FilledButton, 'Continue');
+    await tester.ensureVisible(continueButton);
+    await tester.pumpAndSettle();
+    await tester.tap(continueButton);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('YES'));
+    await tester.pumpAndSettle();
+    continueButton = find.widgetWithText(FilledButton, 'Continue');
+    await tester.ensureVisible(continueButton);
+    await tester.pumpAndSettle();
+    await tester.tap(continueButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Good Evening, Team IGL.'), findsOneWidget);
+    expect(find.text('FF TACTIX HQ'), findsOneWidget);
+    expect(find.text("TODAY'S SCRIMS"), findsOneWidget);
+    expect(
+      find.text("Prepare your squad before today's matches."),
+      findsOneWidget,
+    );
+    expect(find.text('Ready Plan'), findsOneWidget);
+    expect(find.text('ACTIVE'), findsOneWidget);
+    expect(find.text('Reviews'), findsOneWidget);
+    expect(find.text('Practice'), findsOneWidget);
+    expect(find.text('Teams'), findsOneWidget);
+    expect(find.text('COMING SOON'), findsNWidgets(3));
+    expect(find.text('Tactical Boards'), findsOneWidget);
+    expect(find.text('Team Workspaces'), findsOneWidget);
+
+    await tester.tap(find.text('OPEN READY PLAN'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create Ready Plan'), findsOneWidget);
+
+    await _enterPlanField(tester, 0, 'Scrim Block A');
+    await _enterPlanField(tester, 1, 'Peak');
+    await _enterPlanField(tester, 2, 'Secure loot, avoid early split fights.');
+    await _enterPlanField(tester, 3, 'Rotate north after first zone closes.');
+    await _enterPlanField(tester, 4, 'Watch Factory third parties.');
+    await _enterPlanField(tester, 5, 'Keep one glue wall for late zone.');
+
+    final saveButton = find.text('Save Ready Plan');
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ready Plan Summary'), findsOneWidget);
+    expect(find.text('Scrim Block A'), findsOneWidget);
+    expect(find.text('Bermuda'), findsOneWidget);
+    expect(find.text('Peak'), findsOneWidget);
+    expect(find.text('Secure loot, avoid early split fights.'), findsOneWidget);
+    expect(find.text('Rotate north after first zone closes.'), findsOneWidget);
+    expect(find.text('Watch Factory third parties.'), findsOneWidget);
+    expect(find.text('Keep one glue wall for late zone.'), findsOneWidget);
+    expect(find.text('Create Another Plan'), findsOneWidget);
+    expect(find.text('Back to Dashboard'), findsOneWidget);
+  });
+
+  testWidgets('non-IGL players see Ready Plans locked message', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const FFTactixApp());
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bomber'));
+    await tester.pump();
+    var continueButton = find.widgetWithText(FilledButton, 'Continue');
+    await tester.ensureVisible(continueButton);
+    await tester.pumpAndSettle();
+    await tester.tap(continueButton);
+    await tester.pumpAndSettle();
+
+    final skipButton = find.text('Skip');
+    await tester.ensureVisible(skipButton);
+    await tester.pumpAndSettle();
+    await tester.tap(skipButton);
+    await tester.pumpAndSettle();
+
+    final nonIglDecision = find.text('NO');
+    await tester.ensureVisible(nonIglDecision);
+    await tester.pumpAndSettle();
+    await tester.tap(nonIglDecision);
+    await tester.pumpAndSettle();
+
+    continueButton = find.widgetWithText(FilledButton, 'Continue');
+    await tester.ensureVisible(continueButton);
+    await tester.pumpAndSettle();
+    await tester.tap(continueButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Good Evening, Player.'), findsOneWidget);
+    expect(find.text('FF TACTIX HQ'), findsOneWidget);
+    expect(find.text('TEAM STATUS'), findsOneWidget);
+    expect(
+      find.text(
+        "Waiting for your Team IGL to publish today's plans.",
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('CHECK READY PLANS'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('READY PLANS'), findsOneWidget);
+    expect(
+      find.text(
+        "Your Team IGL's published plans will appear here.\n\n"
+        "Ready Plans help teams prepare before scrims and tournaments.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('How Ready Plans Help'), findsOneWidget);
+    expect(find.text("Know today's strategy"), findsOneWidget);
+    expect(find.text('Understand team rotations'), findsOneWidget);
+    expect(find.text('Prepare before matches'), findsOneWidget);
+    expect(find.text('Back to Dashboard'), findsOneWidget);
+  });
+}
+
+Future<void> _enterPlanField(
+  WidgetTester tester,
+  int index,
+  String text,
+) async {
+  final field = find.byType(TextFormField).at(index);
+  await tester.ensureVisible(field);
+  await tester.pumpAndSettle();
+  await tester.enterText(field, text);
+  await tester.pump();
 }
